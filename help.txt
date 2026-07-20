@@ -1,0 +1,367 @@
+USER MANUAL                                                   updated: 09/29/12
+===============================================================================
+
+I.  Introduction
+
+The Knuth-Bendix Completion Visualizer (KBCV for short) is a software to 
+assist a student in learning about Knuth-Bendix completion (which we will just 
+denote by 'completion' in the sequel). KBCV provides an interactive walk-
+through through the simple and efficient versions of the completion procedure.
+In addition one may explore the underlying inference rules to gain even more
+understanding of the topic. For convenience also an automatic completion
+procedure is built in.
+
+II.  Supported File Formats
+
+Equational Systems (ESs for short) are loaded from files into KBCV. The program 
+supports two different formats:
+
+XML:
+An XML-format for term rewrite systems (TRSs for short). A description of which
+may be found at http://www.termination-portal.org/wiki/XTC_Format_Specification
+.
+Look at the following example, which describes the ES consisting of the single 
+equation 'f(x,c) = x':
+
+<?xml version="1.0" encoding="UTF-8"?>
+<trs>
+  <rules>
+    <rule>
+      <lhs>
+        <funapp>
+          <name>f</name>
+          <arg><var>x</var></arg>
+          <arg><funapp><name>c</name></funapp></arg>
+        </funapp>
+      </lhs>
+      <rhs><var>x</var></rhs>
+    </rule>
+  </rules>
+</trs>
+
+TRS:
+An older TRS-format is supported partially. Only one VAR and one RULES section 
+are used in this order. No other special options are used.
+A description may be found at http://www.lri.fr/~marche/tpdb/format.html
+.
+Consider the ES consisting of the two equations 'f(x,c) -> x' and 
+'f(x,g(y)) -> g(f(x,y))'. In the TRS-format the ES looks like this:
+
+(VAR x y)
+(RULES
+  f(x,c)    -> x
+  f(x,g(y)) -> g(f(x,y)
+)
+
+In addition KBCV uses one other file format which may be used to export and 
+import a command log. This format can also be used to save frequently needed
+settings of KBCV. Just make your settings in KBCV then export the command log
+and next time you need the same settings import the command log again.
+This format just lists all executed commands within KBCV in a human readable
+form, like:
+
+load ../examples/gene.trs
+orient > 1
+simplify
+...
+
+Proofs are exported in CPF, a certification proof format for rewriting.
+See http://cl-informatik.uibk.ac.at/software/cpf for details.
+
+When using 'Export Critical Pairs' the constructed file consists of two sections
+(TRS, Critical Pairs). The first section just states the rules of the TRS to
+which the following critical pairs refer to. The format for a critical pair
+consists of three parts. First the left-hand side of the derived equation, then
+a triple denoting the index of the first rule, the position in the left-hand
+side of the second rule, and the index of the second rule, from which the
+critical pair derives, and finally the right-hand side of the derived equation.
+the second rule
+
+III. The Graphical User Interface
+
+Now for a brief overview of the graphical user interface (GUI for short) of 
+KBCV. If you start up KBCVs GUI you will see (top to bottom and left to right)
+the Main Menu at the top, directly below that the Operations Panel on the left-
+hand side. Alongside the Equations List and on the right-hand side the Rules-
+List. Under this three components the LPO Precedence Field. Below that the 
+Undo/Redo Stack is situated and at the bottom there is a Status Message List.
+
+Main Menu
+
+The Main Menu is located at the top of the GUI. It contains five sub menus
+namely File, Edit, View, Settings, and Help.
+
+File Menu 
+
+The File Menu contains the items
+- 'Open TRS File' 
+  Opens a file selection dialog to read in a set of equations from a TRS in the
+  format described in Section II.
+- 'Add TRS File'
+  Opens a file selection dialog to add a TRS to the already available equations 
+  in the program.
+- 'Add Equations'
+  Opens a window to type in equations manually which should be added to the 
+  already present ones.
+- 'Equational Proof'
+  Opens a dialog to enter an equation for which an equational logic proof tree
+  should be found automatically.
+- 'Load Command Log'
+  To load a previously exported command log into the system.
+- 'Export Equations'
+  Opens a file save dialog to save the contents of the Equations List into a 
+  file in the formats from Section II.
+- 'Export Rules'
+  Opens a file save dialog to save the contents of the Rules List in the same 
+  format as above.
+- 'Export Command Log'
+  Opens a file save dialog where one can dump the command history in plain text
+  into a text file and save it.
+- 'Export Critical Pairs'
+  Opens a file save dialog where one can dump the contents of the Rule List 
+  together with all critical pairs derivable from the rules into a text
+  file and save it. (See last paragraph of II. Supported File Formats)
+- 'Export Completion Proof'
+  Opens a file save dialog where one can save a certifiable proof in xml format
+  for the complete TRS.
+- 'Export Equational Proof'
+  Opens a file save dialog where one can save a certifiable proof tree in 
+  xml format for the initial set of equations and an equation.
+- 'Exit'
+  Just what you would expect ...
+
+Edit Menu 
+
+The Edit Menu contains the items
+- 'Undo'
+  To undo the last performed command.
+- 'Redo'
+  To redo the last undone command.
+- 'Operations'
+  Opens a sub menu containing all of the controls for the Expert View.
+- 'Clear'
+  Empties the Equations and Rules Lists.
+- 'Reset'
+  Resets the whole program.
+
+View Menu 
+
+The View Menu contains the items
+- 'Normal'
+  To switch to Normal View.
+- 'Expert'
+  To switch to Expert View.
+- 'View Initial Equations'
+  To show the set of initial equations.
+- 'View History'
+  To show the set of history entries.
+- 'Increase Font Size'
+  To increase the font size of the Equations List, Rules List, Undo/Redo Stack, 
+  Status Messages Field, and various dialogs.
+- 'Decrease Font Size'
+  To decrease the font size of the Equations List, Rules List, Undo/Redo Stack, 
+  Status Messages Field, and various dialogs.
+- 'Reset Font Size'
+  To reset the font size of the Equations List, Rules List, Undo/Redo Stack, 
+  Status Messages Field, and various dialogs.
+
+Settings Menu
+
+The Settings Menu contains the items
+- 'Termination Method'
+  Per default this is set to LPO. It can be switched to Termination Prover 
+  which opens a dialog to input the name of the external program and its 
+  arguments. In the applet version LPO is the only possibility.
+- 'Automatic Completion'
+  This opens a dialog where settings for automatic completion can be 
+  changed. The 'maximum number of rounds'-value determines ho often the 
+  loop for automatic completion is tried before giving up. The default
+  value of 0 means that the number of rounds are not limited. When
+  automatic completion stops because the number of rounds limit was reached
+  or the user pressed the 'Stop'-button it returns the current state of only
+  one of the two threads which run in automatic completion mode. Per default
+  this is the thread which first tries to orient equations from left to
+  right.
+
+Help Menu 
+
+Here one finds this user manual and a small About-dialog.
+
+Operations Panel
+
+This is the leftmost panel in the upper half of the program. It shows different
+control elements depending on which mode the program is currently in. In Normal
+View (change using View -> Normal) it shows two radio buttons to
+select between the simple and the efficient completion procedure. The controls
+right below those buttons change according to which options are available at the
+current state of the algorithm. At the bottom of this panel the Undo and Redo
+buttons are located which act exactly the same as the corresponding main menu
+items.  If the program is in Expert View (default) the operations panel shows
+seven buttons corresponding to actions on the Equations and Rules Lists. These
+buttons represent the inference rules from the underlying system. Additionally
+there is a button labeled Completion right below the others. Pressing this one
+causes KBCV to try to complete the given equations automatically based on the
+settings you made in Settings -> Automatic Completion.
+
+Equations List
+
+Here all the equations which are currently in the program are listed. For 
+convenience variables are shown in a blue font while function symbols are 
+colored black.
+
+Rules List
+
+This area lists all the rewrite rules which where derived from the original ES
+up to this point. As described for the equations list variables are printed in
+blue.
+
+LPO Precedence Field
+
+Under the three previous described elements the LPO Precedence Field is 
+located. Here the currently used precedence for LPO termination is shown. 
+This panel is only visible if LPO is selected as Termination Method.
+
+Undo/Redo Stack
+
+The Undo/Redo Stack is a simple way to obtain maximum control over the
+undo/redo history of one’s procedure. Here all previously executed actions are
+listed. One can jump to any point in the list and simply double click it to 
+undo everything after it. If not content with the result one can even redo an 
+arbitrary number of steps.
+
+Status Messages Field
+
+Every action you take in KBCV results in a status message which is listed here.
+A successful execution is indicated by green font and conversely a failure to 
+do so by red font.
+
+IV.  Usage
+
+The tool comes in two versions (a stand-alone tool and a Java-applet). The 
+stand-alone version of KBCV features three different input modes: text mode,
+graphical mode and a hybrid mode. To start KBCV in text mode type:
+$ ./kbcv -t
+After a friendly welcome message and a hint to type 'help' to see a list of all
+available commands the KBCV prompt shows up. In text mode the program is
+controlled by entering command keywords possibly followed by arguments and then
+pressing the 'Enter'-key.
+To use KBCV in 'graphics only mode' you have to start up the tool using:
+$ ./kbcv -g
+In this mode you may also use the & option to put the process in the background
+(This does not work in the hybrid mode!).
+If you do not set flag -t or -g the program will start in hybrid mode. In this
+mode the user may switch between the console and the GUI at any moment. It is
+also useful to learn the usage of the text mode because every action in the GUI
+generates a command in the console just like it had been entered in text mode.
+Additionally KBCV features an automatic mode, which you can use to try to
+complete an ES from a given file automatically in the console.
+$ ./kbcv -a -s 5 -o out.trs -m lpo ../examples.gene.trs
+In general you have to use the -a flag to start KBCV in automatic mode. After
+that you must also specify the other options in the order as shown above:
+-s and a timeout in seconds -o and the name
+of the output file and -m and the termination method which should be used.
+The first non-flag argument is considered to be the input (../examples.gene.trs
+above).
+
+Termination Method
+
+By default KBCV uses an incremental LPO for checking termination.
+If you want to change that you can do this under Settings -> Termination Method
+-> Termination Prover (This feature is not available in the applet version).
+This will open a pop-up-window. Here you may specify the path to an external
+termination tool and arguments to call it. One predefined option is to use TTT2
+which has to be in the same directory from which you started KBCV and is then
+called using:
+./ttt2 -cpf xml - 1
+You may adapt the path if needed.
+For performance reasons, if you have switched from LPO to Termination Prover,
+KBCV tries LPO first and only if that fails the external prover.
+
+Completion Procedure
+
+After you have imported all desired equations into KBCV and selected your
+favorite termination method you can start the completion process. At this point
+you also have a few options. If you are in Normal View 
+you may select between the simple and the efficient version of the completion
+procedure in the Options Panel at the left. This determines which options will
+be at your disposal during the procedure. In either version the first step is
+to select an equation. After that you have to press 'Simplify Eq.' to simplify
+the chosen equation. From this point on the selection is fixed for the whole
+iteration of the algorithm. In the background of 'Simplify Eq.' actually two
+inference rules are at work: SIMPLIFY and DELETE. So the left-and ride-hand
+side of the selected equation get reduced to normal form and after that if the
+equation is trivial it is removed from the system and the next iteration begins.
+If it is not removed the options change to show the buttons 'Orient Eq. ->'
+and 'Orient Eq. <-'. Here you may choose if you want to try to orient the
+equation from left to right or vice versa. If the equation can not be oriented
+in either direction the procedure jumps over the next steps and starts the next
+iteration in which you should select another rule. If the equation was oriented
+successfully it is time to compute possibly new critical pairs by pressing 
+'Critical P.' This generates all critical pairs between the newly oriented rule 
+and the others already in the TRS with the help of the DEDUCE inference rule. 
+New critical pairs are always added at the bottom of the equations list. 
+Now the next iteration starts by again selecting an equation to work with.
+  If you are working with the efficient version of the completion procedure
+things are a little different. After an equation was oriented (and if there 
+were already some rules in the rules list) the option 'Simplify R.' will show
+up. Pressing this button repeatedly you will iterate through the old rules from
+top to bottom simplifying them one by one (Using the inference rules COMPOSE 
+and COLLAPSE in the background). Sometimes (if the left-hand side of a rule is
+changed) a rule may disappear and get added as an equation in the equations
+list. Afterwards the algorithm continues with the computation of critical pairs
+just like in the simple version.
+   Notice that in general the order in which you choose and the direction in
+which you orient the equations may have a great impact on if you can complete
+the system at all and on how many steps you will need to achieve this. It
+is not always the best idea to start out with the first equation and orient ev-
+erything from left to right. Look at them carefully before you make your choice.
+   Normal View was primarily added to KBCV to help students understand
+the simple and efficient versions of the completion procedure.  You can switch
+to Normal View by either choosing Normal View from View -> Normal
+or by starting KBCV in Normal View using the switch -n.
+$ ./kbcv -n
+Doing this with
+pen and paper can be tedious and error-prone. Sometimes the bookkeeping
+keeps you so busy that you just get no insight in how the procedure itself
+works. Additionally KBCV takes care of the reduction order necessary for the
+completion procedure. If you are an expert user you may choose to use KBCV
+in Expert View.
+   In this mode you may make direct use of the inference rules underlying the
+completion procedure. Four of the buttons representing the rules, namely
+'Orient ->', 'Orient <-', 'Simplify', and 'Delete' work on the equations list.
+The remaining three buttons 'Compose', 'Collapse', and 'Deduce' work on the
+rules list (although 'Collapse' and 'Deduce' may also add new equations to the
+equations list). In Expert View an inference rule can be applied to more than
+one rule simultaneously. If you make no selection KBCV tries the rule on all
+equations (rules). You can select more than one list entry by holding down 
+'Ctrl' and adding lines with the left mouse button. Additionally in Expert View
+you can double-click an equation with the left mouse button to orient it from
+left to right or you double-click it with the right mouse button to orient it
+from right to left (this only works on single equations). Double-clicking the 
+middle mouse button anywhere in the equations list causes all equations to be 
+simplified to normal form using the rules already in the rules list. 
+Double-clicking a rule with the left mouse button triggers an application of
+the COLLAPSE rule to simplify its left-hand side to normal form. Doing the same
+with the right mouse button triggers COMPOSE to simplify its right-hand side to
+normal form. Double-clicking the middle mouse button anywhere in the rules list
+deduces critical pairs from the present rules.
+
+Automatic Completion
+
+Finally the simplest thing you can do in Expert View is to hit the
+'Completion'-button. This runs completion fully automatically. Each rule is
+tried to be oriented. Short rules are tried first. KBCV starts two parallel
+threads. In the first one left-to-right orientation is tried before
+right-to-left orientation. The second one behaves in a dual way. Note that in
+practice the procedure should not fail in the ORIENT-step if termination cannot
+be proven for either orientation of an equation. It can happen that there is no
+(automated) termination proof involving this equation but by orienting another
+equation this equation may be simplified and deleted. If KBCV is able to
+complete the given equations the process will stop eventually, otherwise you can
+make use of the Stop-button to cancel the current attempt or set the maximum
+number of rounds in the Settings -> Automatic Completion menu beforehand.
+Whenever KBCV was able to complete a system it will tell you so happily by
+popping up a window reading “The TRS is complete now!”. After you have completed
+a system you may wish to save it using File -> Export Rules. You may also save a
+list of all applied commands by using File -> Export Command Log.
+

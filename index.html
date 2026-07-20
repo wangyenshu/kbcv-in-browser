@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>kbcv-2.1.0.6 (CheerpJ)</title>
+    <script src="https://cjrtnc.leaningtech.com/4.3/loader.js"></script>
+    <style>
+      body {
+        margin: 0;
+        background: #f0f0f0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      function execCb(cmdPath, argsArray) {
+        if (cmdPath == "xdg-open") {
+          window.open(argsArray, "_blank");
+        }
+      }
+
+      (async function () {
+        await cheerpjInit({ 
+          version: 8, 
+          enableDebug: false, 
+          execCallback: execCb,
+          systemProperties: { 
+            "user.home": "/str", 
+            "user.dir": "/app/kbcv-in-browser"
+          }
+        });
+
+        cheerpjCreateDisplay(1400, 850);
+        await cheerpjRunJar("/app/kbcv-in-browser/kbcv-2.1.0.6.jar");
+      })();
+    </script>
+  </body>
+</html>
